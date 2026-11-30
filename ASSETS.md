@@ -66,6 +66,6 @@ The owner subsequently removed the three-quarter view from both published tee st
 
 ## Storefront campaign and updated band
 
-`originals/campaign/eleven-forward-gym-carry.png` is the current generated campaign master. The earlier portrait is preserved as `originals/campaign/eleven-forward-athletes.png`. It features original models and uses the tee cutouts and updated band front render as visual references. The optimized desktop and mobile crops are in `shopify-src/assets/ef-campaign-*.webp`.
+The current hero master is `originals/campaign/eleven-forward-gym-carry-band-fit.png`. Both athletes wear the band and the woman wears the white Survival Club tee. Earlier campaign masters are preserved in the same directory.
 
-The `ef-band-*.webp` images derive from the transparent hero, front, rear, and fabric detail mockups in `output/updated-band-product-images` in the parent workspace. Check them against the CLO design or a physical sample before using them as final product photography.
+The four `ef-band-*.webp` derivatives use the v2 assets in `output/updated-band-product-images` in the parent workspace. The fabric detail is cropped directly from the front mockup. The November 30 CLO reference captures and measurement notes are saved with those masters. In the rear three-quarter screenshot, the pouch-side turn is about 1.4–1.5 times the visible rear depth. Exact finished dimensions require the current CLO project or measurements from a sample.
