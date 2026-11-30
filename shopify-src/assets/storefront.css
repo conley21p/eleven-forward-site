@@ -54,22 +54,35 @@ html:not(.js) .storefront-header .nav .nav-links {
   position: relative;
   display: grid;
   align-items: center;
-  background: #1a1a1a;
+  --campaign-background: #101010;
+  background: var(--campaign-background);
   color: #fff;
 }
 .campaign-photo, .campaign-copy { grid-area: 1 / 1; }
-.campaign-photo { display: block; }
+.campaign-photo {
+  position: relative;
+  display: block;
+  width: 76%;
+  justify-self: end;
+}
+.campaign-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--campaign-background), transparent 25%);
+  pointer-events: none;
+}
 .campaign-photo img {
   display: block;
   width: 100%;
-  height: max(470px, 55vw);
+  height: clamp(470px, 46vw, 780px);
   object-fit: cover;
   object-position: center top;
 }
 .campaign-copy {
   z-index: 1;
   padding: var(--pad);
-  max-width: 43%;
+  max-width: 38%;
 }
 .campaign h1, .band-feature h2, .catalog-shop > h1, .home-collection > h2 {
   margin: 0;
@@ -145,7 +158,8 @@ html:not(.js) .storefront-header .nav .nav-links {
 .band-feature .campaign-button:hover { background: #343434; }
 
 @media (max-width: 749px) {
-  .campaign-photo { grid-area: auto; }
+  .campaign-photo { grid-area: auto; width: 100%; }
+  .campaign-photo::after { display: none; }
   .campaign-photo img { height: auto; width: 100%; }
   .campaign-copy { grid-area: auto; max-width: none; padding: 24px var(--pad) 32px; }
   .campaign-copy p { margin: 10px 0 16px; }
