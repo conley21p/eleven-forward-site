@@ -66,6 +66,6 @@ The owner subsequently removed the three-quarter view from both published tee st
 
 ## Storefront campaign and updated band
 
-The current hero master is `originals/campaign/eleven-forward-gym-carry-looking-up.png`. Both athletes wear the band and the woman wears the white Survival Club tee. Earlier campaign masters are preserved in the same directory.
+The current hero master is `originals/campaign/eleven-forward-gym-carry-placement.png`. Both athletes wear the band and the woman wears the white Survival Club tee. Earlier campaign masters are preserved in the same directory.
 
 The four `ef-band-*.webp` derivatives use the v2 assets in `output/updated-band-product-images` in the parent workspace. The fabric detail is cropped directly from the front mockup. The November 30 CLO reference captures and measurement notes are saved with those masters. In the rear three-quarter screenshot, the pouch-side turn is about 1.4–1.5 times the visible rear depth. Exact finished dimensions require the current CLO project or measurements from a sample.
