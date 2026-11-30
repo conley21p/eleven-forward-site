@@ -63,3 +63,9 @@ Responsive catalog delivery now uses `*-cutout-*.webp` with transparent PNG fall
 The final animated tee view now enlarges the same back-image element. Its source never changes during the transition; the previous replacement detail frame remains only in the static/reduced-motion gallery. The camera centers the back graphic while scaling from 1 to 2.2, and reverses with scrolling. This guarantees the animated close-up's design and texture originate from the preceding back view.
 
 The owner subsequently removed the three-quarter view from both published tee stories. Those source masters remain preserved, but are omitted from the ten-view delivery manifest. Tee stories now show front, back and a close-up that continuously zooms the back image. The cap retains four views. Mobile transparent views remain below 40 KB.
+
+## Storefront campaign and updated band
+
+`originals/campaign/eleven-forward-athletes.png` is the generated campaign master. It features original models and uses the tee cutouts and updated band front render as visual references. The optimized desktop and mobile crops are in `shopify-src/assets/ef-campaign-*.webp`.
+
+The `ef-band-*.webp` images derive from the transparent hero, front, rear, and fabric detail mockups in `output/updated-band-product-images` in the parent workspace. Check them against the CLO design or a physical sample before using them as final product photography.

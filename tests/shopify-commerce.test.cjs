@@ -4,7 +4,7 @@ const fs = require('fs'),path = require('path');
 const {JSDOM} = require(process.env.EF_TEST_MODULES ? path.join(process.env.EF_TEST_MODULES,'jsdom') : 'jsdom');
 const {render} = require('./shopify-preview.cjs');
 const code=fs.readFileSync(path.join(__dirname,'../shopify-src/assets/commerce.js'),'utf8');
-async function setup(route='/pages/survival-club') {
+async function setup(route='/products/survival-club-tee-black') {
  const dom=new JSDOM(await render(new URL(route,'https://fixture.test')), {url:'https://fixture.test'+route,runScripts:'outside-only',pretendToBeVisual:true});
  dom.window.Image=class {decode(){return Promise.resolve();}};
  dom.window.eval(code);
@@ -17,13 +17,16 @@ test('catalog contains exactly the three intended products and shop links',async
  assert.equal(document.querySelectorAll('.product-card').length,3);
  assert.equal(document.querySelectorAll('.product-card ef-product-picker[data-mode="quick"]').length,3);
  assert.equal(new Set([...document.querySelectorAll('.product-card select')].map(select=>select.id)).size,3);
- assert.deepEqual([...document.querySelectorAll('.product-card-title h2')].map(x=>x.textContent),['P001 Sport Band','Survival Club Tee — Black','Survival Club Tee — White']);
+ assert.deepEqual([...document.querySelectorAll('.product-card-title h2')].map(x=>x.textContent),['Ostomy Sports Band','Survival Club Tee — Black','Survival Club Tee — White']);
  assert.deepEqual(
-  [...document.querySelectorAll('.nav-links a')].slice(1,3).map(link=>link.getAttribute('href')),
-  ['/collections/shop','/pages/survival-club']
+  [...document.querySelectorAll('.nav-links a')].map(link=>link.getAttribute('href')),
+  ['/','/collections/shop']
  );
  const home=await render(new URL('/','https://fixture.test'));
- assert.match(home,/products\/p001-sport-band">Shop now/);assert.doesNotMatch(home,/Get product updates/);
+ const homepage=new JSDOM(home).window.document;
+ assert.equal(homepage.querySelector('.campaign-button').getAttribute('href'),'/collections/shop');
+ assert.equal(homepage.querySelectorAll('.home-collection .product-card').length,3);
+ assert.equal(homepage.querySelector('a[href="/pages/survival-club"]'),null);
 });
 test('catalog modal uses the exact variant and the native cart funnel',async()=>{
  const dom=new JSDOM(await render(new URL('/collections/shop','https://fixture.test')),{url:'https://fixture.test/collections/shop',runScripts:'outside-only'});
@@ -50,38 +53,18 @@ test('Large is selected by default; empty and sold-out sizes cannot be bought',a
  selectSize(picker,'S');assert.equal(picker.add.disabled,false);
  dom.window.close();
 });
-test('color change updates all images and retains the actual size',async()=>{
- const {dom,picker}=await setup();selectSize(picker,'L');
- await picker.changeColor('white');
- assert.equal(picker.variant.option1,'L');assert.equal(picker.variant.id,303);
- assert.equal(picker.color,'white');
- assert.ok([...dom.window.document.querySelectorAll('.catalog-gallery img')].every(img=>img.src.includes('club-white')));
- const before=picker.select.value;
- picker.querySelector('[data-fit="women"]').click();
- assert.equal(picker.select.value,before);assert.equal(picker.variant.price,3500);
- assert.equal(picker.querySelector('[data-guidance="women"]').hidden,false);
- dom.window.close();
-});
-test('missing size in other color clears selection; unavailable matching size stays unavailable',async()=>{
- const {dom,picker}=await setup();selectSize(picker,'L');
- picker.products.white.product.variants=picker.products.white.product.variants.filter(v=>v.option1!=='L');
- await picker.changeColor('white');assert.equal(picker.select.value,'');assert.equal(picker.add.disabled,true);
- await picker.changeColor('black');selectSize(picker,'S');picker.products.white.product.variants[0].available=false;
- await picker.changeColor('white');assert.equal(picker.variant.option1,'S');assert.equal(picker.add.disabled,true);
- dom.window.close();
-});
-test('failed image decode preserves selected color, size and visible assets',async()=>{
+test('failed product color request preserves selected color, size and visible assets',async()=>{
  const {dom,picker}=await setup();selectSize(picker,'S');
- const original=dom.window.document.querySelector('.catalog-gallery img').src;
- dom.window.Image=class {decode(){return Promise.reject(new Error('fixture image failure'));}};
+ const original=dom.window.document.querySelector('.product-media [data-main-image] img').src;
+ dom.window.fetch=async()=>{throw new Error('fixture network failure');};
  await picker.changeColor('white');
  assert.equal(picker.color,'black');assert.equal(picker.variant.id,201);
- assert.equal(dom.window.document.querySelector('.catalog-gallery img').src,original);
- assert.match(picker.status.textContent,/previous selection is unchanged/);
+ assert.equal(dom.window.document.querySelector('.product-media [data-main-image] img').src,original);
+ assert.match(picker.status.textContent,/could not load/);
  dom.window.close();
 });
 test('unready and unconnected products remain Coming soon without fabricated prices',async()=>{
- for(const route of ['/pages/survival-club?unready=1','/pages/survival-club?unconnected=1']){
+ for(const route of ['/products/survival-club-tee-black?unready=1','/products/survival-club-tee-black?unconnected=1']){
   const {dom,picker}=await setup(route);assert.equal(picker.add.disabled,true);assert.equal(picker.add.textContent,'Coming soon');
   assert.equal(picker.querySelector('[data-price]').textContent,'Price to be announced');
   await picker.changeColor('white');assert.equal(picker.add.disabled,true);dom.window.close();
@@ -118,54 +101,6 @@ test('disconnected and reconnected picker does not accumulate click handlers',as
  picker.querySelector('[data-fit="women"]').click();assert.equal(picker.querySelector('[data-guidance="women"]').hidden,false);
  dom.window.close();
 });
-test('scroll scenes release observers on section unload and initialize once on reload',async()=>{
- const {dom}=await setup();let observers=0;
- dom.window.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});
- const Observer=class{constructor(){observers++;}observe(){}disconnect(){observers--;}};
- dom.window.IntersectionObserver=Observer;dom.window.ResizeObserver=Observer;
- dom.window.eval(fs.readFileSync(path.join(__dirname,'../shopify-src/assets/eleven.js'),'utf8'));
- assert.equal(observers,2);
- const section=dom.window.document.querySelector('.shopify-section');
- section.dispatchEvent(new dom.window.CustomEvent('shopify:section:unload',{bubbles:true}));assert.equal(observers,0);
- section.dispatchEvent(new dom.window.CustomEvent('shopify:section:load',{bubbles:true}));assert.equal(observers,2);
- section.dispatchEvent(new dom.window.CustomEvent('shopify:section:load',{bubbles:true}));assert.equal(observers,2);
- section.dispatchEvent(new dom.window.CustomEvent('shopify:section:unload',{bubbles:true}));assert.equal(observers,0);dom.window.close();
-});
-test('reduced motion and short viewports use a normal gallery',async()=>{
- for(const reduced of [true,false]){
-  const {dom}=await setup();dom.window.matchMedia=()=>({matches:reduced,addEventListener(){},removeEventListener(){}});
-  if(!reduced)dom.window.innerHeight=500;
-  dom.window.eval(fs.readFileSync(path.join(__dirname,'../shopify-src/assets/eleven.js'),'utf8'));
-  assert.equal(dom.window.document.querySelector('[data-commerce-story]').classList.contains('catalog-ready'),false);dom.window.close();
- }
-});
-
-test('stacked purchase controls retain the scroll story and restore on resize and unload',async()=>{
- const {dom,picker}=await setup(),{window}=dom;
- const story=window.document.querySelector('[data-commerce-story]'),stage=story.querySelector('.catalog-sticky');
- const bar=story.querySelector('.catalog-bottom');
- window.innerWidth=710;window.innerHeight=800;
- window.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});
- window.document.querySelector('.header').getBoundingClientRect=()=>({height:83,bottom:83});
- story.querySelector('.catalog-copy').getBoundingClientRect=()=>({height:120});
- bar.getBoundingClientRect=()=>({height:421});
- window.eval(fs.readFileSync(path.join(__dirname,'../shopify-src/assets/eleven.js'),'utf8'));
- assert.ok(story.classList.contains('catalog-ready'));
- assert.ok(story.classList.contains('catalog-controls-flow'));
- assert.equal(stage.parentElement.className,'catalog-animation-track');assert.equal(bar.parentElement,story);
- await picker.changeColor('white');assert.equal(story.dataset.color,'white');
- window.innerHeight=904;window.dispatchEvent(new window.Event('resize'));
- assert.ok(story.classList.contains('catalog-ready'));assert.equal(bar.parentElement,stage);
- assert.equal(story.classList.contains('catalog-controls-flow'),false);
- window.innerWidth=1280;bar.getBoundingClientRect=()=>({height:109});
- window.dispatchEvent(new window.Event('resize'));
- assert.equal(story.classList.contains('catalog-controls-flow'),false);assert.equal(bar.parentElement,stage);
- window.innerWidth=710;window.innerHeight=800;bar.getBoundingClientRect=()=>({height:421});window.dispatchEvent(new window.Event('resize'));
- story.closest('.shopify-section').dispatchEvent(new window.CustomEvent('shopify:section:unload',{bubbles:true}));
- assert.equal(bar.parentElement,stage);assert.equal(story.querySelector('.catalog-animation-track'),null);
- dom.window.close();
-});
-
 test('product recommendations link only to assigned complementary products',async()=>{
  for(const [handle,expected] of [
   ['survival-club-tee-black',['P001 Sport Band']],
@@ -390,45 +325,12 @@ test('Shop uses shared catalog fallback images through both Shopify collection t
   assert.ok(doc.querySelector('.catalog-shop'));
   const cards=[...doc.querySelectorAll('.product-card')];
   assert.equal(cards.length,3);
-  assert.deepEqual(cards.map(card=>card.querySelector('.product-card-image > img')?.getAttribute('src')),['/assets/product-woven-1100.webp','/assets/club-black-front-cutout-800.webp','/assets/club-white-front-cutout-800.webp']);
+  assert.deepEqual(cards.map(card=>card.querySelector('.product-card-image > img')?.getAttribute('src')),['/assets/ef-band-front.webp','/assets/club-black-front-cutout-800.webp','/assets/club-white-front-cutout-800.webp']);
   assert.deepEqual(cards.slice(1).map(card=>card.querySelector('.product-card-back img')?.getAttribute('src')),['/assets/club-black-back-cutout-800.webp','/assets/club-white-back-cutout-800.webp']);
   for (const img of doc.querySelectorAll('.product-card img')) assert.ok(fs.existsSync(path.join(__dirname,'../shopify-src',img.getAttribute('src').replace(/^\//,''))));
   assert.equal(doc.querySelectorAll('[data-open-quick-shop]').length,0);
  }
 });
-
-test('Survival Club cue follows the visible shirt side and relocated details follow color',async()=>{
- const {dom,picker}=await setup();
- const {window}=dom,story=window.document.querySelector('[data-commerce-story]');
- assert.equal(picker.querySelector('[data-product-link]'),null);
- const details=story.querySelector('.catalog-title-row [data-product-link]');assert.ok(details);
- assert.equal(story.querySelector('.catalog-scroll-cue').getAttribute('aria-hidden'),'true');
- assert.equal(story.querySelectorAll('.catalog-scroll-arrows i').length,2);
- assert.ok(picker.querySelector('form .story-purchase-action [data-add]'));
- let progress=.5,queue=[];
- window.innerWidth=1200;window.innerHeight=1000;
- window.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});
- window.requestAnimationFrame=callback=>{queue.push(callback);return queue.length;};
- window.cancelAnimationFrame=()=>{queue=[];};
- window.document.querySelector('.header').getBoundingClientRect=()=>({height:82,bottom:82});
- story.getBoundingClientRect=()=>({top:82-progress/4*2100,bottom:3082-progress/4*2100,height:3000});
- story.querySelector('.catalog-sticky').getBoundingClientRect=()=>({height:900});
- story.querySelector('.catalog-copy').getBoundingClientRect=()=>({height:100});
- story.querySelector('.catalog-bottom').getBoundingClientRect=()=>({height:100});
- story.querySelectorAll('[data-catalog-view]').forEach(view=>{
-  view.getBoundingClientRect=()=>({width:900,height:500});
-  const img=view.querySelector('img');img.decode=()=>Promise.resolve();
-  Object.defineProperty(img,'naturalWidth',{value:1254});Object.defineProperty(img,'naturalHeight',{value:1254});
- });
- const flush=async()=>{for(let i=0;i<6;i++){const callbacks=queue;queue=[];callbacks.forEach(callback=>callback());await new Promise(resolve=>setImmediate(resolve));}};
- window.eval(fs.readFileSync(path.join(__dirname,'../shopify-src/assets/eleven.js'),'utf8'));
- await flush();assert.equal(story.dataset.scrollDirection,'down');
- progress=3.5;window.dispatchEvent(new window.Event('scroll'));await flush();assert.equal(story.dataset.scrollDirection,'up');
- await picker.changeColor('white');await flush();assert.equal(story.dataset.scrollDirection,'up');assert.equal(details.getAttribute('href'),'/products/survival-club-tee-white');
- progress=.5;window.dispatchEvent(new window.Event('scroll'));await flush();assert.equal(story.dataset.scrollDirection,'down');
- dom.window.close();
-});
-
 
 test('account refresh uses Shopify-rendered state and preserves the control on failure',async()=>{
  const dom=new JSDOM(await render(new URL('/','https://fixture.test')),{url:'https://fixture.test/',runScripts:'outside-only',pretendToBeVisual:true});
@@ -460,7 +362,7 @@ test('Shopify account shopping destination frontpage leads to the complete shop 
 
 test('cart uses assigned fallback images and one lower Continue shopping link',async()=>{
  const document=new JSDOM(await render(new URL('/cart?cart_fixture&no_product_images','https://fixture.test'))).window.document;
- assert.deepEqual([...document.querySelectorAll('.cart-item-image img')].map(img=>img.getAttribute('src')),['/assets/product-woven-1100.webp','/assets/club-black-front-cutout-800.webp','/assets/club-white-front-cutout-800.webp']);
+ assert.deepEqual([...document.querySelectorAll('.cart-item-image img')].map(img=>img.getAttribute('src')),['/assets/ef-band-front.webp','/assets/club-black-front-cutout-800.webp','/assets/club-white-front-cutout-800.webp']);
  const links=[...document.querySelectorAll('.cart-page a')].filter(a=>a.textContent==='Continue shopping');
  assert.equal(links.length,1);assert.equal(links[0].getAttribute('href'),'/collections/shop');assert.equal(document.querySelector('.cart-heading a'),null);
  const native=new JSDOM(await render(new URL('/cart?cart_fixture','https://fixture.test'))).window.document;

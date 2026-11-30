@@ -6,5 +6,5 @@
 {% elsif line_image %}
   {{ line_image | image_url: width: 360 | image_tag: loading: 'lazy', alt: '' }}
 {% elsif item.product.id == settings.band_product.id %}
-  <img src="{{ 'product-woven-1100.webp' | asset_url }}" width="360" height="360" loading="lazy" alt="">
+  <img src="{{ 'ef-band-front.webp' | asset_url }}" width="360" height="360" loading="lazy" alt="">
 {% endif %}

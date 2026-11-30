@@ -78,7 +78,7 @@ async function render(url, {staticOrigin} = {}) {
  product:detail?{...previewProducts.find(p=>p.id===detail.id),selected_variant:detail.selected_variant}:null,
  collection:{handle:url.pathname==='/collections/frontpage'?'frontpage':'shop',title:'Shop',description:'',products:previewProducts},
  cart:{'empty?':renderedCartItems.length===0,item_count:renderedCartItems.reduce((n,x)=>n+x.quantity,0),items:renderedCartItems,total_price:renderedCartItems.reduce((n,x)=>n+x.final_line_price,0),taxes_included:false},
- section:{id:'local-test',settings:{heading:'Join the\nMovement'}},template:{suffix:url.pathname.includes('survival-club')?'survival-club':''}};
+ section:{id:'local-test',settings:{heading:'Always forward.'}}};
  if (staticOrigin) {
   context.settings.enable_purchasing = false;
   context.settings.enable_newsletter = true;
@@ -108,7 +108,7 @@ async function render(url, {staticOrigin} = {}) {
   context.content_for_layout=`<section class="shop-shell"><p class="eyebrow">Local preview · No payment</p><h1>Checkout preview.</h1><p class="checkout-demo-intro">Your selected items are ready for the next step.</p><div class="cart-layout"><div class="checkout-demo-details"><h2>Delivery &amp; payment</h2><p>On the live shop, Shopify securely collects your delivery details, calculates shipping and taxes, and handles payment.</p><p>This local preview does not collect payment details or place orders.</p><a class="submit button-secondary" href="/cart">Return to cart</a></div><aside class="cart-summary"><h2>Order summary</h2>${cartItems.map(item=>`<div class="checkout-demo-item"><strong>${item.product.title}</strong><p>Size ${item.variant.title} · Quantity ${item.quantity}</p><p>$${(item.final_line_price/100).toFixed(2)} USD</p></div>`).join('') || '<p>Your cart is empty.</p>'}<div class="cart-summary-row cart-subtotal"><span>Subtotal</span><strong>$${(context.cart.total_price/100).toFixed(2)} USD</strong></div><p class="cart-tax-note">Test prices only. Shipping and taxes are not calculated locally.</p></aside></div></section>`;
   return engine.renderFile('theme',context,{globals:context});
  }
- let file = url.pathname==='/'?'eleven-home':url.pathname==='/pages/survival-club'?'survival-club':['/collections/shop','/collections/frontpage'].includes(url.pathname)?JSON.parse(fs.readFileSync(path.join(source,'templates',url.searchParams.get('collection_template')==='shop'?'collection.shop.json':'collection.json'),'utf8')).sections.main.type:url.pathname==='/cart'?'main-cart':detail?'main-product':'main-404';
+ let file = url.pathname==='/'?'eleven-home':['/collections/shop','/collections/frontpage'].includes(url.pathname)?JSON.parse(fs.readFileSync(path.join(source,'templates',url.searchParams.get('collection_template')==='shop'?'collection.shop.json':'collection.json'),'utf8')).sections.main.type:url.pathname==='/cart'?'main-cart':detail?'main-product':'main-404';
  const body=await engine.renderFile(file,context,{globals:context});
  context.content_for_layout=`<div class="shopify-section" id="shopify-section-local-test">${body}</div>`;
  return engine.renderFile('theme',context,{globals:context});
@@ -116,6 +116,9 @@ async function render(url, {staticOrigin} = {}) {
 const server=http.createServer(async(req,res)=>{
  try{
  const url=new URL(req.url,'http://127.0.0.1:4174');
+ if (['/survival-club','/pages/survival-club'].includes(url.pathname.replace(/\/$/, ''))) {
+  res.writeHead(301, {Location:'/collections/shop' + url.search});res.end();return;
+ }
  if(url.pathname==='/contact' && req.method==='POST'){
   // Local simulation only: discard input, never persist email or contact Shopify.
   let body='';for await(const chunk of req){body+=chunk;if(body.length>8192){res.writeHead(413);res.end();return;}}

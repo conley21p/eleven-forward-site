@@ -1,6 +1,6 @@
 {% capture recommendation_cards %}
 {% if product.id == settings.black_tee_product.id or product.id == settings.white_tee_product.id %}
-{% if settings.band_product != blank %}{% render 'product-card', card_product: settings.band_product, fallback_image: 'product-woven-1100.webp' %}{% endif %}
+{% if settings.band_product != blank %}{% render 'product-card', card_product: settings.band_product, fallback_image: 'ef-band-front.webp' %}{% endif %}
 {% elsif settings.band_product != blank and product.id == settings.band_product.id %}
 {% if settings.black_tee_product != blank %}{% render 'product-card', card_product: settings.black_tee_product, fallback_image: 'club-black-front-cutout-800.webp' %}{% endif %}
 {% if settings.white_tee_product != blank %}{% render 'product-card', card_product: settings.white_tee_product, fallback_image: 'club-white-front-cutout-800.webp' %}{% endif %}

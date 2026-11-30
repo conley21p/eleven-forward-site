@@ -1,0 +1,19 @@
+<div class="main-product-image" data-main-image>
+  <img src="{{ 'ef-band-front.webp' | asset_url }}" alt="Ostomy Sports Band mockup, front view" width="1100" height="1100" fetchpriority="high">
+</div>
+<div class="product-thumbnails" role="group" aria-label="Product images">
+  {% assign views = 'front,rear,detail' | split: ',' %}
+  {% assign labels = 'Front view,Rear view,Fabric and stitching detail' | split: ',' %}
+  {% for view in views %}
+    {% assign label = labels[forloop.index0] %}
+    {% assign image_url = 'ef-band-' | append: view | append: '.webp' | asset_url %}
+    <button type="button" data-image-url="{{ image_url }}" data-image-alt="Ostomy Sports Band mockup, {{ label | downcase }}"
+      aria-label="{{ label }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+      <img src="{{ image_url }}" alt="" width="1100" height="1100" loading="lazy">
+    </button>
+  {% endfor %}
+</div>
+<noscript><div class="static-product-gallery">
+  <img src="{{ 'ef-band-rear.webp' | asset_url }}" alt="Ostomy Sports Band mockup, rear view" width="1100" height="1100" loading="lazy">
+  <img src="{{ 'ef-band-detail.webp' | asset_url }}" alt="Ostomy Sports Band mockup, fabric and stitching detail" width="1100" height="1100" loading="lazy">
+</div></noscript>

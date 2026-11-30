@@ -14,7 +14,7 @@ Status: local review only. No Cloudflare changes, domain changes, Web3Forms requ
 ## First deployment
 
 1. Sign into the owner's Cloudflare account. In Workers & Pages, create a **Pages** project using **Direct Upload**, named `eleven-forward` if available. Direct Upload is the chosen release workflow; source lives in this local project and its backups.
-2. Upload only the contents of `dist/`, including `_headers` and `404.html`. Never upload the whole project, originals, tests, or review files.
+2. Upload only the contents of `dist/`, including `_headers`, `_redirects`, and `404.html`. Never upload the whole project, originals, tests, or review files.
 3. Add `wearelevenforward.com` via Pages → Custom domains → Set up a custom domain. Use Cloudflare's proposed DNS record after checking for conflicts. Preserve mail MX/TXT records.
 4. Wait for the custom domain and HTTPS certificate to become active. Use HTTPS redirects/Always Use HTTPS as appropriate for both zones.
 5. Configure the following Single Redirect rules, using proxied DNS records for redirect hostnames. Redirect status: **301**. Dynamic destination: `concat("https://wearelevenforward.com", http.request.uri.path)`. Enable **Preserve query string**.
@@ -54,3 +54,9 @@ Before replacement, retain the prior successful deployment. If verification fail
 - [Redirect the production pages.dev address](https://developers.cloudflare.com/pages/how-to/redirect-to-custom-domain/)
 - [Pages redirects and domain-level limitation](https://developers.cloudflare.com/pages/configuration/redirects/)
 - [Web3Forms installation](https://docs.web3forms.com/getting-started/installation)
+
+## Retire the standalone Survival Club page
+
+At Shopify cutover, hide the standalone Survival Club page in Online Store → Pages so its URL returns a missing page. Preserve the two Survival Club product records. In Shopify's URL redirects, map `/pages/survival-club` and `/survival-club` to `/collections/shop`. Keep the old theme available. If rolling back the page retirement, remove those two redirects and restore the page to its prior visibility.
+
+Cloudflare Pages receives the corresponding path redirects from `dist/_redirects`. After cutover check that each host returns 301 to its Shop catalog, both tees still open, and the old page is absent from the sitemap.

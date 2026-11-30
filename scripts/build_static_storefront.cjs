@@ -11,7 +11,6 @@ const legacyHome = new JSDOM(fs.readFileSync(path.join(output, 'index.html'), 'u
 const signup = legacyHome.querySelector('#updates-form[data-enabled="true"]');
 const pages = [
  ['/', 'Eleven Forward | Join the Movement'],
- ['/pages/survival-club', 'Survival Club | Eleven Forward', '/survival-club/'],
  ['/collections/shop', 'Shop | Eleven Forward'],
  ...products.map(product => [product.url, product.title + ' | Eleven Forward']),
 ];
@@ -44,9 +43,11 @@ async function build() {
  const publicPaths = new Map(pages.map(([route,, publicPath]) => [route, publicPath || (route === '/' ? '/' : route + '/')]));
  const assetFolder = path.join(output, 'assets/shopify');
  fs.mkdirSync(assetFolder, {recursive:true});
- fs.cpSync(path.join(root, 'shopify-src/assets'), assetFolder, {recursive:true});
+ fs.cpSync(path.join(root, 'shopify-src/assets'), assetFolder, {
+  recursive:true, filter:source => !path.basename(source).startsWith('club-cap-'),
+ });
  const versions = new Map();
- const brandedAssets = /\/assets\/shopify\/(eleven\.css|favicon\.svg|logo-(?:dark|light)\.png|(?:club-(?:black|white)-[\w-]+|product-woven[\w-]*)\.(?:png|webp|jpg))\b/g;
+ const brandedAssets = /\/assets\/shopify\/((?:eleven|storefront)\.css|favicon\.svg|logo-(?:dark|light)\.png|(?:club-(?:black|white)-[\w-]+|product-woven[\w-]*|ef-[\w-]+)\.(?:png|webp|jpg))\b/g;
  function versionAsset(url, file) {
   if (!versions.has(file)) {
    const contents = fs.readFileSync(path.join(assetFolder, file));
@@ -76,9 +77,17 @@ async function build() {
   configureNewsletter(document);
   const file = path.join(output, publicPath, 'index.html');
   fs.mkdirSync(path.dirname(file), {recursive:true});
-  fs.writeFileSync(file, dom.serialize());
+  fs.writeFileSync(file, dom.serialize().replace(/[ \t]+$/gm, ''));
   dom.window.close();
  }
+ const oldPage = path.join(output, 'survival-club', 'index.html');
+ fs.rmSync(oldPage, {force:true});
+ if (fs.existsSync(path.dirname(oldPage)) && !fs.readdirSync(path.dirname(oldPage)).length) {
+  fs.rmdirSync(path.dirname(oldPage));
+ }
+ fs.writeFileSync(path.join(output, '_redirects'),
+  '/survival-club /collections/shop/ 301\n/survival-club/ /collections/shop/ 301\n' +
+  '/pages/survival-club /collections/shop/ 301\n/pages/survival-club/ /collections/shop/ 301\n');
  const sitemap = path.join(output, 'sitemap.xml');
  const urls = [...publicPaths.values()].map(publicPath => {
   return '<url><loc>' + new URL(publicPath, config.siteUrl).href + '</loc></url>';

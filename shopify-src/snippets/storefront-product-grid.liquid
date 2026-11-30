@@ -1,0 +1,7 @@
+{% assign quick_purchase = true %}
+{% if home_grid %}{% assign quick_purchase = false %}{% endif %}
+<div class="shop-grid">
+  {% render 'product-card', card_product: settings.band_product, fallback_title: 'Ostomy Sports Band', fallback_handle: 'p001-sport-band', fallback_image: 'ef-band-front.webp', show_catalog_purchase: quick_purchase, home_card: home_grid %}
+  {% render 'product-card', card_product: settings.black_tee_product, fallback_title: 'Survival Club Tee — Black', fallback_handle: 'survival-club-tee-black', fallback_image: 'club-black-front-cutout-800.webp', show_catalog_purchase: quick_purchase, home_card: home_grid %}
+  {% render 'product-card', card_product: settings.white_tee_product, fallback_title: 'Survival Club Tee — White', fallback_handle: 'survival-club-tee-white', fallback_image: 'club-white-front-cutout-800.webp', show_catalog_purchase: quick_purchase, home_card: home_grid %}
+</div>

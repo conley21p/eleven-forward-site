@@ -12,9 +12,9 @@ npm run check:shopify
 
 The build produces `Eleven-Forward-Shop-v0.2.zip` and a `shopify-theme/` directory for upload. Upload to an unpublished theme first. Assign the band and tee products if needed and verify the store’s newsletter consent, sender, and privacy settings before collecting subscriptions. Store-specific account and product settings belong in Shopify.
 
-Run `npm run build:site` to build the standalone site in `dist/`. The home page, Survival Club, catalog, and product detail pages render from the same Shopify templates and assets, with the standalone site's existing Web3Forms configuration and launch safeguards. Shopify-hosted accounts and checkout require Shopify. See [DEPLOYMENT.md](DEPLOYMENT.md) for publishing the standalone files.
+Run `npm run build:site` to build the standalone site in `dist/`. The homepage, Shop catalog, and product detail pages render from the same Shopify templates and assets, with the standalone site's existing Web3Forms configuration and launch safeguards. Shopify-hosted accounts and checkout require Shopify. See [DEPLOYMENT.md](DEPLOYMENT.md) for publishing the standalone files.
 
-The original static renderer remains in `scripts/build.py` for the policy pages, signup configuration, and legacy review.
+The original static renderer remains in `scripts/build.py` for the policy pages, signup configuration, and static support pages.
 
 <details>
 <summary>Original standalone site documentation</summary>
@@ -33,7 +33,7 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 
 Use a local web server rather than opening HTML files directly: asset and route URLs begin at the website root.
 
-Survival Club lives at `/survival-club/`, linked from the shared navigation. It presents three scroll-driven product stories and explicit product-interest signup buttons. A homepage invitation links to this collection.
+Home and Shop are the only primary storefront destinations. The two Survival Club tees remain in Shop.
 
 ## Project contents
 
@@ -52,8 +52,8 @@ Survival Club lives at `/survival-club/`, linked from the shared navigation. It 
 Use Python 3.10+ with Pillow installed and Node.js 20+ for the tests. Install the Python dependency with `python3 -m pip install -r requirements.txt`.
 
 ```sh
-python3 scripts/build.py
-node --test tests/*.test.mjs
+npm run build:site
+npm run test:shopify
 python3 tests/check_site.py
 ```
 
@@ -84,15 +84,6 @@ Without JavaScript, enabled forms submit directly to Web3Forms and redirect to `
 
 This is inbox delivery only. The owner must establish campaign sending, unsubscribe handling, suppression, and consent record retention before sending marketing campaigns.
 
-## Survival Club catalog and interest dialog
-
-The collection at `/survival-club/` has black and white tee stories, with no product-anchor row or cap section. Desktop imagery alternates right and left; tablet and mobile stack. Each tee has four scroll moments (front, front logo, back, graphic detail) using three image elements. Each stage uses natural reversible scrolling; the final moment zooms the same back-image element, using the shared frame scheduler. The front image zooms to 3× around its chest lettering and holds, then pulls back before sliding right as the back enters from the left. Each moment has 60vh of desktop travel or 45svh on mobile. Front images request zoom-resolution responsive sources so mobile close-ups do not enlarge the smallest thumbnail. Static galleries retain only the three distinct images. Mobile screens at least 600px tall use native proximity scroll snapping with always-stop targets at completed front, front-logo, back and back-detail frames. Desktop, reduced-motion, script-free and short-screen layouts do not snap. Progress indicators use markers and active labels without visible numbers, timers or carousel controls. New tee imagery follows the owner-supplied retail blank reference for cut and visible jersey texture, with the original artwork. All product imagery is labeled as design concepts.
-
-`Stay in the loop` opens the existing dialog with the clicked product selected. P001 stays first in the multiple-interest choices. Collection-page forms offer P001 and the two tees; the cap option is removed from that page. The homepage invitation navigates directly to the collection; the static P001 hero opens its own product interest modal. No page or hash opens a modal automatically. Signup remains disabled until the existing launch requirements are complete.
-
-Catalog image transitions wait for decoding and prefetch the next view. Reduced motion, JavaScript-free browsing and screens under 600px high use normal-flow galleries. Run asset preparation before rebuilding if masters change. `scripts/prepare_catalog_assets.py` produces transparent responsive WebP files with PNG fallbacks and a dimension manifest consumed by the builder. Generation prompts and the supplier reference are preserved in `originals/catalog/`; transparent source masters are in its `cutouts/` directory.
-
-CSS and JavaScript references include content hashes so each release loads matching assets. HTML uses a revalidation cache policy; unchanged image/font assets can still be cached.
 
 ## Homepage scroll scenes
 
