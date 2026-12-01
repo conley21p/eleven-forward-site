@@ -47,7 +47,7 @@ async function build() {
   recursive:true, filter:source => !path.basename(source).startsWith('club-cap-'),
  });
  const versions = new Map();
- const brandedAssets = /\/assets\/shopify\/((?:eleven|storefront)\.css|(?:favicon|eleven-forward-lockup)\.svg|logo-(?:dark|light)\.png|(?:club-(?:black|white)-[\w-]+|product-woven[\w-]*|ef-[\w-]+)\.(?:png|webp|jpg))\b/g;
+ const brandedAssets = /\/assets\/shopify\/((?:eleven|storefront)\.css|(?:favicon|eleven-forward-(?:lockup|mark))\.svg|logo-(?:dark|light)\.png|(?:club-(?:black|white)-[\w-]+|product-woven[\w-]*|ef-[\w-]+)\.(?:png|webp|jpg))\b/g;
  function versionAsset(url, file) {
   if (!versions.has(file)) {
    const contents = fs.readFileSync(path.join(assetFolder, file));

@@ -158,6 +158,17 @@ html:not(.js) .storefront-header .nav .nav-links {
 .band-feature .campaign-button:hover { background: #343434; }
 
 @media (max-width: 749px) {
+  .storefront-header .logo {
+    display: flex;
+    align-items: center;
+    width: 44px;
+    min-height: 44px;
+  }
+  .storefront-header .logo img {
+    display: block;
+    width: 34px;
+    height: auto;
+  }
   .campaign { --campaign-background: #000; }
   .campaign-photo { grid-area: auto; width: 100%; }
   .campaign-photo::after { display: none; }
