@@ -1,7 +1,7 @@
 # Eleven Forward prelaunch site
 
-A static teaser based on the Wear Eleven Forward Preview theme. The page uses the Shopify preview campaign and band imagery, with social links for launch updates.
+The static teaser is based on Eleven Forward Storefront Redesign (theme 191734513863), the active theme on Wear Eleven Forward Preview. Its homepage copy, stylesheet, campaign reel, and images were pulled directly from Shopify. The public teaser uses a product preview and launch updates through Eleven Forward’s social profiles.
 
-In Cloudflare Pages, connect this repository, select `main` as the production branch, leave the build command empty, and set the build output directory to `dist`.
+To preview locally, run `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist` from this directory and open `http://127.0.0.1:4173/`.
 
-To preview locally, run `python3 -m http.server --directory dist` from the repository root and visit `http://localhost:8000`.
+In Cloudflare Pages, connect the repository, select `main` as the production branch, leave the build command empty, and set the build output directory to `dist`.
