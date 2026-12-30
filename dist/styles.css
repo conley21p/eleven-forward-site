@@ -5,7 +5,7 @@ html:not(.js) .storefront-header .nav.teaser-nav {
 .storefront-tools a { gap: 5px; }
 .storefront-tools a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .teaser-mobile-menu { display: none; }
-.campaign-photo img { object-position: 70% 50%; }
+.campaign-photo picture { display: block; }
 .teaser-follow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -30,7 +30,6 @@ html:not(.js) .storefront-header .nav.teaser-nav {
 .teaser-follow a:hover { background: #fff; color: #111; }
 .teaser-follow a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (max-width: 749px) {
-  .campaign-photo img { aspect-ratio: 1; }
   .storefront-header .nav.teaser-nav,
   html:not(.js) .storefront-header .nav.teaser-nav {
     position: relative;
