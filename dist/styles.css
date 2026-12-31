@@ -1,3 +1,10 @@
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("assets/barlow-condensed-extrabold.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+
 .storefront-header .nav.teaser-nav,
 html:not(.js) .storefront-header .nav.teaser-nav {
   grid-template-columns: 1fr auto;
@@ -6,6 +13,78 @@ html:not(.js) .storefront-header .nav.teaser-nav {
 .storefront-tools a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .teaser-mobile-menu { display: none; }
 .campaign-photo picture { display: block; }
+.launch-offer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3vw, 60px);
+  padding: 10px var(--pad);
+  background: #e8e7e1;
+  color: #131414;
+}
+.launch-offer-copy p { margin: 0; font-size: 14px; line-height: 1.4; }
+.launch-offer-copy .launch-offer-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.launch-offer-copy h2 {
+  margin: 5px 0 7px;
+  font: 800 clamp(24px, 2.2vw, 38px)/1.03 "Barlow Condensed", sans-serif;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.launch-offer-art {
+  position: relative;
+  flex: none;
+  width: clamp(225px, 22vw, 310px);
+  height: 134px;
+}
+.launch-offer-art img {
+  position: absolute;
+  inset: 3% auto auto 0;
+  width: 47%;
+  height: 95%;
+  object-fit: contain;
+  transform: rotate(-11deg);
+  animation: launch-offer-lift 1.15s ease-in-out;
+}
+.launch-offer-art img:nth-child(2) {
+  left: 29%;
+  transform: rotate(7deg);
+  animation-delay: 1.15s;
+}
+.launch-offer-art img:last-child {
+  top: 24%;
+  left: 61%;
+  width: 39%;
+  height: auto;
+  transform: rotate(9deg);
+  animation-delay: 2.3s;
+  clip-path: polygon(9% 39%, 11% 35%, 70% 23%, 76% 24%, 91% 40%, 93% 46%, 92% 61%, 89% 64%, 31% 77%, 25% 76%, 9% 60%, 8% 55%);
+}
+@keyframes launch-offer-lift {
+  42%, 58% { scale: 1.09; translate: 0 -4px; }
+}
+@media (max-width: 900px) {
+  .launch-offer {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px 20px;
+    padding-block: 15px;
+  }
+}
+@media (max-width: 600px) {
+  .launch-offer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-block: 8px 16px;
+    text-align: center;
+  }
+  .launch-offer-art { width: 220px; height: 102px; }
+}
 .teaser-follow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -33,6 +112,11 @@ html:not(.js) .storefront-header .nav.teaser-nav {
   .storefront-header .nav.teaser-nav,
   html:not(.js) .storefront-header .nav.teaser-nav {
     position: relative;
+  }
+  .storefront-header .teaser-nav .logo { width: max-content; }
+  .storefront-header .teaser-nav .storefront-wordmark {
+    display: block;
+    width: 140px;
   }
   .teaser-nav .storefront-tools.teaser-desktop-links { display: none; }
   .teaser-mobile-menu { display: block; grid-column: 2; justify-self: end; }
@@ -78,4 +162,7 @@ html:not(.js) .storefront-header .nav.teaser-nav {
   .teaser-mobile-menu a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .teaser-follow { grid-template-columns: minmax(0, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .launch-offer-art img { animation: none; }
+}
